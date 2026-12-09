@@ -4,7 +4,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonElement
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
@@ -114,10 +113,13 @@ class CardSightIdentifier(
             val number: String? = null,
             val numberedTo: Int? = null,
             val attributes: List<String> = emptyList(),
-            val fields: JsonElement? = null,
+            val fields: List<Field> = emptyList(),
             val parallelSuggestions: List<Parallel> = emptyList(),
             val suggestions: List<Card> = emptyList(),
         )
+
+        @Serializable
+        data class Field(val key: String = "", val value: String = "")
 
         @Serializable
         data class Parallel(val name: String = "", val numberedTo: Int? = null, val confidence: String? = null)
@@ -143,6 +145,9 @@ class CardSightIdentifier(
             val best = identified.maxBy { it.zIndex ?: 0 }
             return IdentifyResult.Found(best.toIdentified())
         }
+
+        private fun Card.field(key: String): String =
+            fields.firstOrNull { it.key.equals(key, ignoreCase = true) }?.value.orEmpty()
 
         private fun Card.isMatched(): Boolean = id != null || !releaseName.isNullOrBlank() || !name.isNullOrBlank()
 
@@ -173,6 +178,8 @@ class CardSightIdentifier(
                 rookie = attrs.any { it.contains("rookie") || it == "rc" },
                 autograph = attrs.any { it.contains("auto") },
                 relic = attrs.any { it.contains("relic") || it.contains("memorabilia") || it.contains("patch") || it.contains("jersey") },
+                rarity = field("RARITY"),
+                language = field("CARD_LANGUAGE"),
                 suggestions = suggestions.map { it.toIdentified("") },
             )
         }

@@ -8,6 +8,7 @@ data class IdentifiedCard(
     val catalogCardId: String = "",
     /** Service-specific id of the sport/game, resolved to [sport] by the identifier. */
     val segmentId: String = "",
+    /** Sport or game name, e.g. "Baseball" or "Pokemon". */
     val sport: String = "",
     val playerName: String = "",
     val year: String = "",
@@ -20,6 +21,10 @@ data class IdentifiedCard(
     val rookie: Boolean = false,
     val autograph: Boolean = false,
     val relic: Boolean = false,
+    /** Trading card games: rarity such as "Holo Rare". */
+    val rarity: String = "",
+    /** ISO 639-1 language of the printed card, e.g. "en" or "ja", when the service reports it. */
+    val language: String = "",
     val gradingCompany: String = "",
     val grade: String = "",
     val suggestions: List<IdentifiedCard> = emptyList(),

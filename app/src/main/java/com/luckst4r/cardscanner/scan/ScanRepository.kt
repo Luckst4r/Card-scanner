@@ -1,6 +1,7 @@
 package com.luckst4r.cardscanner.scan
 
 import android.util.Log
+import com.luckst4r.cardscanner.data.CardCategory
 import com.luckst4r.cardscanner.data.CardDao
 import com.luckst4r.cardscanner.data.ScanStatus
 import com.luckst4r.cardscanner.data.ScannedCard
@@ -162,6 +163,9 @@ class ScanRepository(
                 confidence = m.confidence,
                 catalogCardId = m.catalogCardId,
                 sport = m.sport,
+                category = CardCategory.fromSegment(m.sport),
+                rarity = m.rarity,
+                language = m.language,
                 playerName = m.playerName,
                 year = m.year,
                 manufacturer = m.manufacturer,

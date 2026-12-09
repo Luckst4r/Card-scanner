@@ -41,4 +41,21 @@ class CardSightParseTest {
             CardSightIdentifier.parse("""{"success":false,"requestId":"r","detections":[{"confidence":"Low","card":{}}],"detectedCount":1}"""),
         )
     }
+
+    @Test
+    fun readsPokemonFields() {
+        val body = """
+        {"success":true,"requestId":"r","detectedCount":1,"detections":[{"confidence":"High","zIndex":0,
+          "card":{"id":"p1","segmentId":"seg-pk","year":"1999","manufacturer":"Wizards of the Coast",
+          "releaseName":"Base Set","setName":"Base Set","name":"Charizard","number":"4/102",
+          "fields":[{"key":"HP","value":"120"},{"key":"Rarity","value":"Holo Rare"},{"key":"CARD_LANGUAGE","value":"ja"}],
+          "parallelSuggestions":[{"id":"x","name":"Shadowless","confidence":"High"}]}}]}
+        """.trimIndent()
+        val card = (CardSightIdentifier.parse(body) as IdentifyResult.Found).card
+        assertEquals("Charizard", card.playerName)
+        assertEquals("4/102", card.cardNumber)
+        assertEquals("Holo Rare", card.rarity)
+        assertEquals("ja", card.language)
+        assertEquals("Shadowless", card.parallel)
+    }
 }
