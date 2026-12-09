@@ -75,6 +75,8 @@ data class ScannedCard(
     val subsetInsert: String = "",
     val cardNumber: String = "",
     val parallel: String = "",
+    /** CardSight parallel id; blank for the base card. Used to price the right variant. */
+    val parallelId: String = "",
     /** Print run for numbered cards, e.g. 99 for a /99 card. */
     val numberedTo: Int? = null,
     /** Serial as printed, e.g. "23/99". Filled by hand; the service only knows the print run. */
@@ -98,12 +100,28 @@ data class ScannedCard(
     /** One of [Conditions.ALL], matching eBay's ungraded card condition descriptor. */
     val condition: String = Conditions.DEFAULT,
     val notes: String = "",
+
+    // Pricing (ungraded market value before the condition adjustment)
+    val marketValue: Double? = null,
+    /** How many eBay sales the market value is based on. */
+    val priceSales: Int = 0,
+    val priceSource: String = "",
+    /** yyyy-MM-dd of the price lookup; blank means not priced yet. */
+    val priceDate: String = "",
 ) {
     val storageLocation: String get() = "Box $boxNumber, slot $slot"
 
     val needsReview: Boolean
         get() = status == ScanStatus.NEEDS_REVIEW || status == ScanStatus.NO_MATCH ||
             status == ScanStatus.ERROR || status == ScanStatus.PENDING
+
+    /** Condition-adjusted value, or null if no price. */
+    val estimatedValue: Double?
+        get() = marketValue?.let { com.luckst4r.cardscanner.pricing.PriceRules.estimatedValue(it, condition) }
+
+    /** Price has too few sales to trust, or the card has no price at all. */
+    val priceNeedsReview: Boolean
+        get() = priceDate.isNotBlank() && (marketValue == null || priceSales < com.luckst4r.cardscanner.pricing.PriceRules.MIN_SALES)
 
     /** Confidence as a 0 to 1 number for the spreadsheet. */
     val idConfidence: Double

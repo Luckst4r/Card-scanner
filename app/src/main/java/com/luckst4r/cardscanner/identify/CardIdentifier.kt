@@ -17,6 +17,8 @@ data class IdentifiedCard(
     val subsetInsert: String = "",
     val cardNumber: String = "",
     val parallel: String = "",
+    /** Service id of the parallel, needed to price it. Blank for the base card. */
+    val parallelId: String = "",
     val numberedTo: Int? = null,
     val rookie: Boolean = false,
     val autograph: Boolean = false,

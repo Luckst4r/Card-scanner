@@ -48,6 +48,8 @@ class ScanRepository(
     val photoDir: File,
     private val scope: CoroutineScope,
     private val concurrency: Int = 3,
+    /** Called when every waiting card has been identified (used to start pricing). */
+    private val onQueueEmpty: () -> Unit = {},
 ) {
     private val captureLock = Mutex()
     private val queueLock = Mutex()
@@ -115,7 +117,10 @@ class ScanRepository(
             try {
                 while (true) {
                     val batch = dao.nextPending(concurrency)
-                    if (batch.isEmpty()) break
+                    if (batch.isEmpty()) {
+                        onQueueEmpty()
+                        break
+                    }
                     batch.map { card -> scope.async { identify(card) } }.awaitAll()
                 }
             } finally {
@@ -173,6 +178,7 @@ class ScanRepository(
                 subsetInsert = m.subsetInsert,
                 cardNumber = m.cardNumber,
                 parallel = m.parallel,
+                parallelId = m.parallelId,
                 numberedTo = m.numberedTo,
                 rookie = m.rookie,
                 autograph = m.autograph,
