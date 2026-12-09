@@ -70,4 +70,20 @@ class XlsxWriterTest {
         assertEquals("1989 Upper Deck Ken Griffey Jr. #1 RC", col("suggested_title"))
         assertEquals(null, col("est_value"))
     }
+
+    @Test
+    fun pokemonRowAndTitle() {
+        val card = ScannedCard(
+            sku = "B001-0001", boxNumber = 1, slot = 1, frontImage = "B001-0001_front.jpg",
+            status = ScanStatus.IDENTIFIED, confidence = "High", category = "Pokemon", sport = "Pokémon",
+            playerName = "Charizard", cardNumber = "4/102", setName = "Base Set", year = "1999",
+            parallel = "Shadowless", rarity = "Holo Rare", language = "ja",
+        )
+        assertEquals("Charizard 4/102 Base Set Shadowless Holo Rare Pokemon Japanese", card.suggestedTitle())
+        val row = SpreadsheetExporter.row(card)
+        assertEquals(SpreadsheetExporter.COLUMNS.size, row.size)
+        assertEquals("Holo Rare", row[SpreadsheetExporter.COLUMNS.indexOf("rarity")])
+        assertEquals("Pokemon", row[SpreadsheetExporter.COLUMNS.indexOf("category")])
+        assertEquals("Pokemon", com.luckst4r.cardscanner.data.CardCategory.fromSegment("Pokémon"))
+    }
 }

@@ -1,6 +1,6 @@
 # Card Scanner
 
-Android app for bulk scanning sports cards (MTG and Pokemon later). Put the phone on a
+Android app for bulk scanning sports cards and Pokemon cards (MTG later). Put the phone on a
 scan stand, slide cards under it, and the app photographs each one, identifies it, and
 saves it to a spreadsheet that the eBay listing step can read.
 
@@ -25,11 +25,20 @@ saves it to a spreadsheet that the eBay listing step can read.
    card). *Export photos* writes a zip of all photos. Both can be saved to Drive or the
    phone through the Android file picker.
 
+## Pokemon cards
+
+Pokemon cards scan the same way and can be mixed with sports cards (Settings, sport or
+game: *Any*), or pick *Pokemon* for a Pokemon-only box. They are saved with category
+`Pokemon`. `player_name` holds the card name (e.g. Charizard), `card_number` the printed
+number (e.g. 4/102), `parallel_variation` the finish or variant (e.g. Reverse Holo), plus
+`rarity` and `language` (ISO code such as `ja`). Titles follow the Pokemon style, e.g.
+`Charizard 4/102 Base Set Holo Rare Pokemon`.
+
 ## Spreadsheet columns
 
 Scanner fills: `sku, storage_location, category, sport, year, manufacturer, set_name,
 card_number, player_name, team, subset_insert, parallel_variation, serial_number, rookie,
-autograph, relic, condition, grading_company, grade, front_image, back_image,
+autograph, relic, condition, grading_company, grade, rarity, language, front_image, back_image,
 id_confidence, needs_review, scan_status, suggested_title, catalog_card_id, scanned_at, notes`.
 
 Left blank for the pricing and listing steps: `price_source, est_value, list_price, tier,

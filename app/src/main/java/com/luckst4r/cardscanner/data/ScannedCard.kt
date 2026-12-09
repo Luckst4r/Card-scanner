@@ -20,11 +20,21 @@ enum class ScanStatus {
     CONFIRMED,
 }
 
-/** Top level card category. Sports first; MTG and Pokemon later. */
+/** Top level card category. Sports and Pokemon now; MTG later. */
 object CardCategory {
     const val SPORTS = "Sports"
     const val POKEMON = "Pokemon"
     const val MTG = "Magic: The Gathering"
+
+    /** Category from the service's sport/game name, e.g. "Pokémon" -> Pokemon. */
+    fun fromSegment(segment: String): String {
+        val s = segment.lowercase()
+        return when {
+            s.contains("pok") -> POKEMON
+            s.contains("magic") -> MTG
+            else -> SPORTS
+        }
+    }
 }
 
 /**
@@ -52,8 +62,9 @@ data class ScannedCard(
 
     // Identification
     val category: String = CardCategory.SPORTS,
-    /** Sport (Baseball, Football, ...) or game. */
+    /** Sport (Baseball, Football, ...) or game (Pokemon). */
     val sport: String = "",
+    /** Player, or the character for Pokemon cards. */
     val playerName: String = "",
     val team: String = "",
     val year: String = "",
@@ -71,6 +82,10 @@ data class ScannedCard(
     val rookie: Boolean = false,
     val autograph: Boolean = false,
     val relic: Boolean = false,
+    /** Trading card games: rarity such as "Holo Rare". */
+    val rarity: String = "",
+    /** ISO 639-1 language code of the printed card ("en", "ja"); blank if unknown. */
+    val language: String = "",
     /** High / Medium / Low from the identification service. */
     val confidence: String = "",
     val catalogCardId: String = "",
@@ -102,7 +117,27 @@ data class ScannedCard(
 
     /** A suggested eBay title, within eBay's 80 character limit. */
     fun suggestedTitle(): String {
-        val parts = buildList {
+        val parts = if (category == CardCategory.SPORTS) sportsTitleParts() else tcgTitleParts()
+        val title = parts.filter { it.isNotBlank() }.joinToString(" ")
+            .replace(Regex("\\s+"), " ").trim()
+        return if (title.length <= 80) title else title.take(80).substringBeforeLast(' ')
+    }
+
+    /** e.g. "Charizard 4/102 Base Set Holo Rare Pokemon Japanese". */
+    private fun tcgTitleParts(): List<String> = buildList {
+        if (gradingCompany.isNotBlank() && grade.isNotBlank()) add("$gradingCompany $grade")
+        add(playerName)
+        add(cardNumber)
+        add(setName)
+        add(subsetInsert)
+        add(parallel)
+        if (!parallel.contains(rarity, ignoreCase = true)) add(rarity)
+        add(if (category == CardCategory.POKEMON) "Pokemon" else "MTG")
+        languageName(language)?.let { add(it) }
+        if (year.isNotBlank() && setName.isBlank()) add(year)
+    }
+
+    private fun sportsTitleParts(): List<String> = buildList {
             if (gradingCompany.isNotBlank() && grade.isNotBlank()) add("$gradingCompany $grade")
             add(year)
             add(setName.ifBlank { manufacturer })
@@ -114,14 +149,24 @@ data class ScannedCard(
             if (rookie) add("RC")
             if (autograph) add("Auto")
             if (relic) add("Relic")
-        }
-        val title = parts.filter { it.isNotBlank() }.joinToString(" ")
-            .replace(Regex("\\s+"), " ").trim()
-        return if (title.length <= 80) title else title.take(80).substringBeforeLast(' ')
     }
 
     companion object {
         fun sku(box: Int, slot: Int): String = "B%03d-%04d".format(box, slot)
+
+        /** Language name for a title; null for English or unknown, since English is assumed. */
+        fun languageName(code: String): String? = when (code.lowercase()) {
+            "", "en" -> null
+            "ja" -> "Japanese"
+            "ko" -> "Korean"
+            "zh" -> "Chinese"
+            "de" -> "German"
+            "fr" -> "French"
+            "it" -> "Italian"
+            "es" -> "Spanish"
+            "pt" -> "Portuguese"
+            else -> code.uppercase()
+        }
     }
 }
 

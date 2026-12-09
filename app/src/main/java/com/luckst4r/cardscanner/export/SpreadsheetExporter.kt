@@ -23,6 +23,7 @@ object SpreadsheetExporter {
         "sku", "storage_location", "category", "sport", "year", "manufacturer", "set_name",
         "card_number", "player_name", "team", "subset_insert", "parallel_variation",
         "serial_number", "rookie", "autograph", "relic", "condition", "grading_company", "grade",
+        "rarity", "language",
         "front_image", "back_image", "id_confidence", "needs_review", "scan_status",
         "suggested_title", "catalog_card_id", "scanned_at", "notes",
     )
@@ -42,7 +43,7 @@ object SpreadsheetExporter {
             card.sku, card.storageLocation, card.category, card.sport, card.year, card.manufacturer,
             card.setName, card.cardNumber, card.playerName, card.team, card.subsetInsert, card.parallel,
             serial, yn(card.rookie), yn(card.autograph), yn(card.relic), card.condition,
-            card.gradingCompany, card.grade, card.frontImage, card.backImage, card.idConfidence,
+            card.gradingCompany, card.grade, card.rarity, card.language, card.frontImage, card.backImage, card.idConfidence,
             yn(card.needsReview), card.status.name, card.suggestedTitle(), card.catalogCardId,
             timestamp(card.scannedAt), listOfNotNull(card.notes.ifBlank { null }, card.errorMessage).joinToString("; "),
         )

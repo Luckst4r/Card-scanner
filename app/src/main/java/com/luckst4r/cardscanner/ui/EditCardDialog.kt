@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.luckst4r.cardscanner.data.CardCategory
 import com.luckst4r.cardscanner.data.Conditions
 import com.luckst4r.cardscanner.data.ScanStatus
 import com.luckst4r.cardscanner.data.ScannedCard
@@ -62,20 +63,32 @@ fun EditCardDialog(
                         }) { Text(s.label()) }
                     }
                 }
-                Field("Player", c.playerName) { c = c.copy(playerName = it) }
+                Text("Category")
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOf(CardCategory.SPORTS, CardCategory.POKEMON).forEach { cat ->
+                        FilterChip(selected = c.category == cat, onClick = { c = c.copy(category = cat) }, label = { Text(cat) })
+                    }
+                }
+                val isSports = c.category == CardCategory.SPORTS
+                Field(if (isSports) "Player" else "Card name", c.playerName) { c = c.copy(playerName = it) }
                 Field("Year", c.year) { c = c.copy(year = it) }
                 Field("Manufacturer", c.manufacturer) { c = c.copy(manufacturer = it) }
                 Field("Set", c.setName) { c = c.copy(setName = it) }
                 Field("Subset / insert", c.subsetInsert) { c = c.copy(subsetInsert = it) }
                 Field("Card number", c.cardNumber) { c = c.copy(cardNumber = it) }
-                Field("Parallel", c.parallel) { c = c.copy(parallel = it) }
+                Field("Parallel or finish (e.g. Reverse Holo)", c.parallel) { c = c.copy(parallel = it) }
                 Field("Serial number (e.g. 23/99)", c.serialNumber) { c = c.copy(serialNumber = it) }
-                Field("Team", c.team) { c = c.copy(team = it) }
-                Field("Sport", c.sport) { c = c.copy(sport = it) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(c.rookie, { c = c.copy(rookie = it) }); Text("Rookie")
-                    Checkbox(c.autograph, { c = c.copy(autograph = it) }); Text("Auto")
-                    Checkbox(c.relic, { c = c.copy(relic = it) }); Text("Relic")
+                if (isSports) {
+                    Field("Team", c.team) { c = c.copy(team = it) }
+                    Field("Sport", c.sport) { c = c.copy(sport = it) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(c.rookie, { c = c.copy(rookie = it) }); Text("Rookie")
+                        Checkbox(c.autograph, { c = c.copy(autograph = it) }); Text("Auto")
+                        Checkbox(c.relic, { c = c.copy(relic = it) }); Text("Relic")
+                    }
+                } else {
+                    Field("Rarity", c.rarity) { c = c.copy(rarity = it) }
+                    Field("Language (en, ja, ...)", c.language) { c = c.copy(language = it) }
                 }
                 Text("Condition")
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -28,7 +28,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.luckst4r.cardscanner.CardScannerApp
 
-private val SEGMENTS = listOf("auto", "baseball", "football", "basketball", "hockey")
+private val SEGMENTS = listOf("auto", "baseball", "football", "basketball", "hockey", "pokemon")
 
 @Composable
 fun SettingsScreen(app: CardScannerApp) {
@@ -49,13 +49,13 @@ fun SettingsScreen(app: CardScannerApp) {
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
         )
-        Text("Sport. Pick one when scanning a single-sport box; it can be faster and more accurate.")
+        Text("Sport or game. \"Any\" works for mixed boxes, sports and Pokemon together. Pick one when a box holds a single sport or only Pokemon; it can be more accurate.")
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SEGMENTS.forEach { seg ->
                 FilterChip(
                     selected = s.segment == seg,
                     onClick = { app.settings.update { it.copy(segment = seg) } },
-                    label = { Text(if (seg == "auto") "Any sport" else seg.replaceFirstChar { it.uppercase() }) },
+                    label = { Text(if (seg == "auto") "Any" else seg.replaceFirstChar { it.uppercase() }) },
                 )
             }
         }
