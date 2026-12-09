@@ -72,6 +72,8 @@ fun CardsScreen(app: CardScannerApp) {
     val cards by remember(filter, query) { dao.observe(filter.statuses, query.trim(), 300) }
         .collectAsState(initial = emptyList())
     val counts by dao.observeCounts().collectAsState(initial = emptyList())
+    val unpriced by dao.observeUnpricedCount().collectAsState(initial = 0)
+    val priceError by app.prices.lastError.collectAsState()
 
     /** Streams every card in id order, a page at a time, so 100k rows never sit in memory. */
     fun allCards(): Sequence<ScannedCard> = sequence {
@@ -133,7 +135,11 @@ fun CardsScreen(app: CardScannerApp) {
             Button(onClick = { xlsxLauncher.launch("cards-$stamp.xlsx") }) { Text("Export Excel") }
             OutlinedButton(onClick = { zipLauncher.launch("card-photos-$stamp.zip") }) { Text("Export photos") }
             OutlinedButton(onClick = { app.scans.retryErrors() }) { Text("Retry errors") }
+            OutlinedButton(onClick = { app.prices.run() }) { Text("Look up prices") }
+            OutlinedButton(onClick = { app.prices.refreshAll() }) { Text("Refresh all prices") }
         }
+        if (unpriced > 0) Text("$unpriced cards waiting for a price")
+        priceError?.let { Text("Pricing stopped: $it", color = MaterialTheme.colorScheme.error) }
         busy?.let { Text(it, modifier = Modifier.padding(top = 4.dp)) }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Filter.entries.forEach { f ->
@@ -162,7 +168,10 @@ fun CardsScreen(app: CardScannerApp) {
             onDismiss = { editing = null },
             onSave = { updated ->
                 editing = null
-                scope.launch(Dispatchers.IO) { dao.update(updated) }
+                scope.launch(Dispatchers.IO) {
+                    dao.update(updated)
+                    app.prices.run()
+                }
             },
             onDelete = {
                 editing = null
@@ -185,6 +194,7 @@ private fun CardRow(card: ScannedCard, photoDir: File, onClick: () -> Unit) {
                 "${card.sku}  ${statusLabel(card)}",
                 style = MaterialTheme.typography.bodySmall,
             )
+            Text(priceLabel(card), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

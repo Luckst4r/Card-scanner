@@ -122,7 +122,7 @@ class CardSightIdentifier(
         data class Field(val key: String = "", val value: String = "")
 
         @Serializable
-        data class Parallel(val name: String = "", val numberedTo: Int? = null, val confidence: String? = null)
+        data class Parallel(val id: String = "", val name: String = "", val numberedTo: Int? = null, val confidence: String? = null)
 
         @Serializable
         data class Grading(val company: Named? = null, val grade: Grade? = null)
@@ -174,6 +174,7 @@ class CardSightIdentifier(
                 subsetInsert = if (isBase) "" else set,
                 cardNumber = number.orEmpty(),
                 parallel = parallel?.name.orEmpty(),
+                parallelId = parallel?.id.orEmpty(),
                 numberedTo = parallel?.numberedTo ?: numberedTo,
                 rookie = attrs.any { it.contains("rookie") || it == "rc" },
                 autograph = attrs.any { it.contains("auto") },

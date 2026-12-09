@@ -34,6 +34,24 @@ number (e.g. 4/102), `parallel_variation` the finish or variant (e.g. Reverse Ho
 `rarity` and `language` (ISO code such as `ja`). Titles follow the Pokemon style, e.g.
 `Charizard 4/102 Base Set Holo Rare Pokemon`.
 
+## Prices
+
+After cards are identified, the app looks up their ungraded eBay prices from CardSight
+(`/v1/pricing`, 100 cards per call, last 12 months). The rules come from the eBay
+listing plan and are starting guesses to tune after a pilot:
+
+- `market_value`: median of the card's sold eBay auctions for the same parallel (base
+  card if none). With no sales it uses the median asking price and says so in
+  `price_source`. `price_sales` is how many sales that is.
+- `est_value`: market value times a condition factor: Near Mint 100%, Excellent 60%,
+  Very Good 35%, Poor 15%.
+- `list_price`: est value rounded to the nearest .99, at least $0.99.
+- `tier`: `grade` ($50+ and Near Mint), `single` ($3+), `lot` ($1 to $3), `bulk` (under $1).
+- `needs_review` is Y when a price rests on fewer than 3 sales.
+
+The Cards tab has *Look up prices* and *Refresh all prices*. Changing a card's condition
+changes its est value and list price at the next export, with no new lookup.
+
 ## Spreadsheet columns
 
 Scanner fills: `sku, storage_location, category, sport, year, manufacturer, set_name,
@@ -41,9 +59,11 @@ card_number, player_name, team, subset_insert, parallel_variation, serial_number
 autograph, relic, condition, grading_company, grade, rarity, language, front_image, back_image,
 id_confidence, needs_review, scan_status, suggested_title, catalog_card_id, scanned_at, notes`.
 
-Left blank for the pricing and listing steps: `price_source, est_value, list_price, tier,
-lot_id, ebay_offer_id, ebay_listing_id, listing_status, listed_date, sold_date,
-sold_price, ebay_error`.
+Pricing, filled by the app: `price_source, price_guide_id, market_value, price_sales,
+est_value, price_date, list_price, tier` (`lot_id` is left for the listing step).
+
+Left blank for the listing step: `ebay_offer_id, ebay_listing_id, listing_status,
+listed_date, sold_date, sold_price, ebay_error`.
 
 `condition` is one of Near Mint, Excellent, Very Good, Poor (eBay's ungraded card
 descriptor). New scans default to Excellent.

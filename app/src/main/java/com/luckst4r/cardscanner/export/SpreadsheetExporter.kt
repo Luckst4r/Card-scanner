@@ -1,6 +1,7 @@
 package com.luckst4r.cardscanner.export
 
 import com.luckst4r.cardscanner.data.ScannedCard
+import com.luckst4r.cardscanner.pricing.PriceRules
 import java.io.File
 import java.io.OutputStream
 import java.text.SimpleDateFormat
@@ -28,13 +29,23 @@ object SpreadsheetExporter {
         "suggested_title", "catalog_card_id", "scanned_at", "notes",
     )
 
-    /** Columns for the pricing and listing steps, exported blank. */
-    val LATER_COLUMNS = listOf(
-        "price_source", "est_value", "list_price", "tier", "lot_id", "ebay_offer_id",
-        "ebay_listing_id", "listing_status", "listed_date", "sold_date", "sold_price", "ebay_error",
+    /**
+     * Pricing columns. The app fills these from CardSight's eBay data using the listing
+     * plan's rules (see PriceRules). market_value is before the condition adjustment;
+     * est_value is after it. lot_id is left for the listing step.
+     */
+    val PRICE_COLUMNS = listOf(
+        "price_source", "price_guide_id", "market_value", "price_sales", "est_value",
+        "price_date", "list_price", "tier", "lot_id",
     )
 
-    val COLUMNS = SCANNER_COLUMNS + LATER_COLUMNS
+    /** Columns for the listing step, exported blank. */
+    val LATER_COLUMNS = listOf(
+        "ebay_offer_id", "ebay_listing_id", "listing_status", "listed_date", "sold_date",
+        "sold_price", "ebay_error",
+    )
+
+    val COLUMNS = SCANNER_COLUMNS + PRICE_COLUMNS + LATER_COLUMNS
 
     fun row(card: ScannedCard): List<Any?> {
         fun yn(b: Boolean) = if (b) "Y" else "N"
@@ -44,10 +55,23 @@ object SpreadsheetExporter {
             card.setName, card.cardNumber, card.playerName, card.team, card.subsetInsert, card.parallel,
             serial, yn(card.rookie), yn(card.autograph), yn(card.relic), card.condition,
             card.gradingCompany, card.grade, card.rarity, card.language, card.frontImage, card.backImage, card.idConfidence,
-            yn(card.needsReview), card.status.name, card.suggestedTitle(), card.catalogCardId,
+            yn(card.needsReview || card.priceNeedsReview), card.status.name, card.suggestedTitle(), card.catalogCardId,
             timestamp(card.scannedAt), listOfNotNull(card.notes.ifBlank { null }, card.errorMessage).joinToString("; "),
         )
-        return scanner + List(LATER_COLUMNS.size) { null }
+        val est = card.estimatedValue
+        val priced = card.priceDate.isNotBlank()
+        val price = listOf(
+            card.priceSource.ifBlank { null },
+            if (priced) card.catalogCardId else null,
+            card.marketValue,
+            if (priced) card.priceSales else null,
+            est,
+            card.priceDate.ifBlank { null },
+            est?.let { PriceRules.listPrice(it) },
+            est?.let { PriceRules.tier(it, card.condition) },
+            null,
+        )
+        return scanner + price + List(LATER_COLUMNS.size) { null }
     }
 
     /** Writes the Cards sheet. Returns the number of cards written. */

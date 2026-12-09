@@ -25,6 +25,7 @@ import com.luckst4r.cardscanner.data.CardCategory
 import com.luckst4r.cardscanner.data.Conditions
 import com.luckst4r.cardscanner.data.ScanStatus
 import com.luckst4r.cardscanner.data.ScannedCard
+import com.luckst4r.cardscanner.pricing.PriceRules
 import com.luckst4r.cardscanner.scan.ScanRepository
 import java.io.File
 
@@ -59,6 +60,8 @@ fun EditCardDialog(
                                 playerName = s.playerName, year = s.year, manufacturer = s.manufacturer,
                                 setName = s.setName, subsetInsert = s.subsetInsert, cardNumber = s.cardNumber,
                                 catalogCardId = s.catalogCardId,
+                                // A different card: look its price up again.
+                                parallelId = "", marketValue = null, priceSales = 0, priceSource = "", priceDate = "",
                             )
                         }) { Text(s.label()) }
                     }
@@ -98,6 +101,7 @@ fun EditCardDialog(
                 }
                 Field("Notes", c.notes) { c = c.copy(notes = it) }
                 Text("Title: ${c.suggestedTitle()}")
+                Text(priceLabel(c))
             }
         },
         confirmButton = {
@@ -123,4 +127,16 @@ private fun Field(label: String, value: String, onChange: (String) -> Unit) {
         singleLine = true,
         modifier = Modifier.fillMaxWidth().padding(vertical = 1.dp),
     )
+}
+
+/** e.g. "Market $4.00 (12 sales) · est $2.40 at Excellent · list $1.99 · lot". */
+fun priceLabel(card: ScannedCard): String {
+    if (card.priceDate.isBlank()) {
+        return if (card.catalogCardId.isBlank()) "No price: card not matched to the catalog" else "Price: looking up"
+    }
+    val market = card.marketValue ?: return "No price: ${card.priceSource}"
+    val est = card.estimatedValue ?: market
+    val sales = if (card.priceSales > 0) "${card.priceSales} sales" else "asking prices only"
+    return "Market $%.2f ($sales) · est $%.2f at ${card.condition} · list $%.2f · ${PriceRules.tier(est, card.condition)}"
+        .format(market, est, PriceRules.listPrice(est))
 }

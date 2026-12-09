@@ -52,6 +52,20 @@ interface CardDao {
     @Query("SELECT * FROM cards WHERE id > :afterId ORDER BY id LIMIT :limit")
     suspend fun page(afterId: Long, limit: Int): List<ScannedCard>
 
+    /** Identified cards with a catalog id that have not been priced yet. */
+    @Query(
+        """SELECT * FROM cards WHERE priceDate = '' AND catalogCardId != ''
+        AND status IN ('IDENTIFIED', 'CONFIRMED', 'NEEDS_REVIEW') ORDER BY id LIMIT :limit"""
+    )
+    suspend fun unpriced(limit: Int): List<ScannedCard>
+
+    /** Clears prices so they are looked up again. */
+    @Query("UPDATE cards SET priceDate = '' WHERE catalogCardId != ''")
+    suspend fun clearPrices(): Int
+
+    @Query("SELECT COUNT(*) FROM cards WHERE priceDate = '' AND catalogCardId != '' AND status IN ('IDENTIFIED', 'CONFIRMED', 'NEEDS_REVIEW')")
+    fun observeUnpricedCount(): Flow<Int>
+
     @Query("SELECT * FROM cards ORDER BY id DESC LIMIT 1")
     suspend fun latest(): ScannedCard?
 }
